@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>French with Cedric - La réalité des ménages à domicile (C1)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            navy: '#1B3A5C',
+                            terracotta: '#D85A30',
+                            sage: '#8C9A8B',
+                            cream: '#F7F3EC',
+                            darknavy: '#102338',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Styles & Highlight Effect */
+        body {
+            background-color: #F7F3EC;
+            color: #102338;
+            font-family: 'Inter', sans-serif;
+        }
+        .highlight-word {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .tab-btn.active {
+            background-color: #1B3A5C;
+            color: #ffffff;
+            border-bottom: 3px solid #D85A30;
+        }
+        .subtab-btn.active {
+            background-color: #D85A30;
+            color: #ffffff;
+        }
+        /* Shake animation for wrong matching */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F3EC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8C9A8B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1B3A5C;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen flex-grow">
+
+    <!-- HEADER -->
+    <header class="bg-brand-navy text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <!-- Brand Title & Badge -->
+            <div class="flex items-center space-x-3 text-center md:text-left">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">French with Cedric</h1>
+                        <span class="bg-brand-terracotta/20 border border-brand-terracotta text-brand-terracotta text-xs font-bold px-2.5 py-1 rounded-md shadow-inner uppercase">
+                            C1
+                        </span>
+                    </div>
+                    <p class="text-sm text-brand-cream/80 font-medium">Je comprends une vidéo : La réalité des ménages à domicile</p>
+                </div>
+            </div>
+
+            <!-- Score Box & Progress Bar -->
+            <div class="bg-brand-darknavy/60 border border-white/10 p-3 rounded-xl flex items-center gap-4 shadow-inner min-w-[240px] justify-between">
+                <div class="flex flex-col">
+                    <span class="text-xs text-brand-cream/70 font-semibold uppercase tracking-wider">Score Global</span>
+                    <div class="flex items-baseline gap-1">
+                        <span id="global-score" class="text-2xl font-extrabold text-brand-terracotta">0</span>
+                        <span class="text-xs text-gray-300">/ 100 pts</span>
+                    </div>
+                </div>
+                <div class="w-28 flex flex-col gap-1">
+                    <div class="flex justify-between text-xs text-brand-cream/80 font-medium">
+                        <span>Progression</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 h-2.5 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="bg-brand-sage h-full w-0 transition-all duration-500"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN TABS NAVIGATION -->
+        <nav class="bg-brand-darknavy border-t border-white/10 overflow-x-auto">
+            <div class="max-w-7xl mx-auto flex space-x-1 px-4">
+                <button onclick="switchTab('tab-1')" id="btn-tab-1" class="tab-btn active px-4 py-3 text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 rounded-t-lg">
+                    <i class="fa-solid fa-video text-brand-terracotta"></i> 1. Vidéo
+                </button>
+                <button onclick="switchTab('tab-2')" id="btn-tab-2" class="tab-btn text-brand-cream/80 hover:text-white px-4 py-3 text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 rounded-t-lg">
+                    <i class="fa-solid fa-file-lines text-brand-sage"></i> 2. Dialogue
+                </button>
+                <button onclick="switchTab('tab-3')" id="btn-tab-3" class="tab-btn text-brand-cream/80 hover:text-white px-4 py-3 text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 rounded-t-lg">
+                    <i class="fa-solid fa-circle-question text-amber-400"></i> 3. Compréhension
+                </button>
+                <button onclick="switchTab('tab-4')" id="btn-tab-4" class="tab-btn text-brand-cream/80 hover:text-white px-4 py-3 text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 rounded-t-lg">
+                    <i class="fa-solid fa-gamepad text-emerald-400"></i> 4. Jeux & Vocabulaire
+                </button>
+                <button onclick="switchTab('tab-5')" id="btn-tab-5" class="tab-btn text-brand-cream/80 hover:text-white px-4 py-3 text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 rounded-t-lg">
+                    <i class="fa-solid fa-comments text-sky-400"></i> 5. Aller plus loin
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- TAB 1 : VIDEO -->
+        <section id="tab-1" class="tab-content block space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-brand-sage/20 space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-brand-navy flex items-center gap-3">
+                        <i class="fa-solid fa-circle-play text-brand-terracotta"></i> Visionnage de la vidéo
+                    </h2>
+                    <p class="text-gray-600 mt-2 font-medium">
+                        Regarde attentivement la vidéo ci-dessous pour découvrir la réalité des personnes travaillant dans le ménage à domicile en Suisse.
+                    </p>
+                </div>
+
+                <!-- Video Frame Embed -->
+                <div class="relative w-full overflow-hidden rounded-xl bg-black shadow-lg" style="padding-top: 56.25%;">
+                    <iframe class="absolute top-0 left-0 w-full h-full border-0" 
+                            src="https://www.youtube.com/embed/3ORc5MMG908" 
+                            title="La réalité des ménages à domicile en Suisse" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen>
+                    </iframe>
+                </div>
+
+                <!-- Action links -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-gray-100">
+                    <a href="https://youtu.be/3ORc5MMG908?si=rnWgWXu5fuxhnoUq" target="_blank" rel="noopener noreferrer" 
+                       class="text-brand-terracotta hover:text-brand-navy font-semibold flex items-center gap-2 hover:underline transition">
+                        <i class="fa-brands fa-youtube text-xl"></i> Ouvrir la vidéo directement sur YouTube
+                    </a>
+
+                    <button onclick="switchTab('tab-2')" 
+                            class="w-full sm:w-auto bg-brand-navy hover:bg-brand-darknavy text-white px-6 py-3 rounded-xl font-bold shadow-md transition flex items-center justify-center gap-2">
+                        <span>Lire le dialogue</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2 : DIALOGUE -->
+        <section id="tab-2" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-brand-sage/20 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-brand-navy flex items-center gap-3">
+                            <i class="fa-solid fa-align-left text-brand-terracotta"></i> Retranscription du dialogue
+                        </h2>
+                        <p class="text-gray-600 mt-1 font-medium">Lis le texte complet du reportage. Tu peux surligner le vocabulaire clé à maîtriser !</p>
+                    </div>
+                    <button onclick="toggleHighlightVocab()" id="btn-highlight" 
+                            class="bg-brand-sage/20 hover:bg-brand-sage text-brand-navy hover:text-white border border-brand-sage font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-highlighter"></i> <span id="highlight-btn-text">Surligner le vocabulaire</span>
+                    </button>
+                </div>
+
+                <!-- Transcript Parts Grid -->
+                <div id="transcript-container" class="space-y-6">
+                    <!-- Cards 1 to 7 injected dynamically / statically -->
+                    <div class="bg-brand-cream/50 p-5 sm:p-6 rounded-xl border border-brand-sage/30 shadow-sm text-gray-800 leading-relaxed text-base">
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> À 60 ans, Genésie enchaine une cinquantaine d’heures de ménage par semaine, sans compter les trajets.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Genésie :</strong> Je travaille partout dans Genève, quand je bouge beaucoup. C’est une semaine très agitée ! Mais ça va, c’est mieux avec du travail que sans travail.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Elle est payée 25 francs de l’heure. À la fin du mois, son revenu reste modeste.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Genésie :</strong> Bon, j’ai pas fait les calculs exacts, mais je pense autour de 2000-2500, ça dépend, si j’en ai encore plus, peut-être j’arrive à 3000 mais sinon c’est moins toujours.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Journaliste :</strong> Net ?</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Genésie :</strong> Ouais, c’est difficile.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Chez son employeuse actuelle, tout est déclaré. Mais ailleurs…</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Genésie :</strong> Bon, il y a aussi des patrons qui ne paient pas. Je pense qu’ils ne font pas tous correctement parce qu’il y a des personnes qui ne paient pas. Donc, ça me manque à la fin et je perds mon temps, je perds d’autres opportunités de travail. Pour la fin, pour rien.</p>
+                        <p><strong class="text-brand-navy">Voix off :</strong> Emploi direct par un particulier, mise en relation sur des plateformes ou encore salariat par une entreprise. Dans le ménage à domicile, les formules se multiplient, mais à quel prix ?</p>
+                    </div>
+
+                    <div class="bg-brand-cream/50 p-5 sm:p-6 rounded-xl border border-brand-sage/30 shadow-sm text-gray-800 leading-relaxed text-base">
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Aujourd’hui, en quelques clics, les plateformes permettent de réserver un ménage. Sur certaines, les utilisateurs peuvent choisir sur photos et même évaluer les prestations. Ces services s’affichent aux prix les plus bas du marché. Bonne nouvelle pour le portemonnaie, pas vraiment pour le syndicat des travailleurs et des travailleuses de Genève.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Syndicaliste :</strong> Vous avez votre téléphone, vous commandez quelqu’un, pouf, il arrive, il lave votre frigo et puis après, vous en avez un autre. La relation employeur-employé, elle se fait jamais.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Et surtout, la responsabilité de la déclaration repose sur le client, ce que beaucoup ignorent.</p>
+                        <p><strong class="text-brand-navy">Syndicaliste :</strong> Ça devient complètement abstrait. Vous ne savez plus si l’employeur c’est la plateforme, si c’est l’application, qui c’est est qu’il y a derrière. Et en plus, vous enchainez des particuliers, ça ferme des portes par rapport à la prévoyance professionnelle. C’est toute une série d’atteintes aux conditions de travail qui sont déjà vraiment très précaires pour le ménage. On voit ça d’un très mauvais oeil.</p>
+                    </div>
+
+                    <div class="bg-brand-cream/50 p-5 sm:p-6 rounded-xl border border-brand-sage/30 shadow-sm text-gray-800 leading-relaxed text-base">
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Nous avons contacté Yujo, l’une de ces plateformes. Elle rappelle qu’elle n’est qu’un intermédiaire et se défend.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Réponse de Yoojo :</strong> Il incombe aux personnes recherchant des services de prendre les mesures nécessaires afin que leurs obligations soient selon les circonstances concrètes de chaque cas.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Mais pour le syndicat, l’enjeu s’étend au-delà d’Internet.</p>
+                        <p><strong class="text-brand-navy">Syndicaliste :</strong> Le problème principal, c’est que seulement l’employeur peut déclarer les salaires aux assurances sociales. Le salarié, lui, n’a aucune marge de manœuvre. Donc là, on a un vrai problème, et les contrôles aussi, puisque qui c’est qui contrôle ? On a un autre problème : qui contrôle dans les ménages privés ? Donc, c’est vrai qu’avec la digitalisation, ces contrôles, ils vont être encore plus difficiles.</p>
+                    </div>
+
+                    <div class="bg-brand-cream/50 p-5 sm:p-6 rounded-xl border border-brand-sage/30 shadow-sm text-gray-800 leading-relaxed text-base">
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Pour garantir des conditions légales, vous pouvez passer par une entreprise. Batmade a fait de la lutte contre le travail au noir, une devise commerciale.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Responsable Batmade :</strong> Quand j’ai commencé l’aventure Batmade, j’ai fait des cours de nettoyage et ce que je me suis rendu compte, c’est que les personnes de ce secteur d’activité avaient besoin de plus de dignité. En fait, on a cherché un nom qui puisse mettre ça en valeur. D’où Batmade, les héros de l’ombre à qui on veut remettre de la lumière dessus et leur donner toute la dignité qu’ils méritent.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Désormais, c’est l’un des plus grands acteurs du secteur du ménage à domicile en Suisse et tous les employés sont salariés. Dans la réalité, pas de cape, mais un tablier.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Employé Batmade :</strong> Ils cherchaient des collaborateurs, ils ont mis plusieurs annonces, donc je me suis dit que s’ils cherchaient à ce point, c’est qu’ils en avaient vraiment besoin. Puis, moi n’ayant aucune expérience dans le ménage à la base, à part juste rendre service, c’était un peu l’ opportunité de me lancer dedans, tout simplement. Ils m’ont fait un rendez-vous, formation, et puis après au boulot. C’était vraiment relativement simple pour quelqu’un qui n’a pas expérience comme moi. Ça a vraiment été simple.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Il travaille pour 25,45 francs brut de l’heure. Côté client, le tarif horaire moyen est de 44,90 francs pour des professionnels formés, déclarés et assurés. L’entreprise justifie ce prix.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Responsable Batmade :</strong> Alors, si on regarde sur ce schéma ici, le salaire brut d’un employé dans le canton de Genève aujourd’hui est de 25,45 francs.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Ensuite, les coûts réels, la TVA et les charges employeurs.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Responsable Batmade :</strong> Ce qui veut dire un total de 36,25 francs. Je pense qu’aujourd’hui ce qu’il faut bien réaliser, c’est qu’être employeur en Suisse, ça a un coût. Nos employés nous coûtent de l’argent, et aujourd’hui le coût c’est qu’avant 36 francs 25, nous ne touchons pas un seul centime.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> S’ajoutent encore leurs frais de opérationnel et leur marge de 2 %, soit près de 20 % du prix.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Responsable Batmade :</strong> Hello Marissa. Alors dis-moi, quelles sont les nouvelles ?</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Marissa :</strong> Alors euh on a cette agente qui a de bons retours en tout cas</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Responsable Batmade :</strong> Et si on regarde en fait, en haut, où elle en est avec nous. Donc, elle a déjà fait 280 ménages avec nous, ce qui est bien.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> L’entreprise plaide pour une série de mesures fiscales pour encourager le travail declared et pourquoi pas attirer de nouveaux clients.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Responsable Batmade :</strong> Aujourd’hui, quelqu’un qui gagne 25 francs de l’heure, en fin de compte, si on déduit tout ce qu’elle n’a pas dans un milieu où elle est employée, par exemple les jours de vacances, les jours fériés, le congé maternité, les accidents et la retraite, cette personne-là gagne en réalité 10 francs 72 de l’heure et c’est inacceptable.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Mais dans l’économie du ménage, un élément échappe à toute facturation.</p>
+                        <p><strong class="text-brand-navy">Employé Batmade :</strong> J’ai un papy et une grand-mère de 90 ans que j’ai fait ce matin. Tous les jeudis, ils attendent qu’une chose : c’est que je vienne. Ça leur fait leur petite visite de la semaine, des trucs comme ça. Et ça, c’est un truc qu’on ne trouve pas ailleurs, en fait.</p>
+                    </div>
+
+                    <div class="bg-brand-cream/50 p-5 sm:p-6 rounded-xl border border-brand-sage/30 shadow-sm text-gray-800 leading-relaxed text-base">
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Autre moyen de déclarer : le chèque emploi via des structures cantonales comme Toprelais en Valais.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Dame :</strong> Oui bonjour. Comment allez-vous ? Vous allez tous bien ?</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Simon Theodoloz :</strong> Bonjour Madame Cho.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Dame :</strong> Je vous apporte le chèque du mois de février. Merci beaucoup. Je vous apporte les heures.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Simon Theodoloz :</strong> Alors, vous avez fait 13 heures au mois de février, c’est ça ?</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Dame :</strong> Exactement !</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Simon Theodoloz :</strong> Alors là, il y a la signature de l’employeur et de l’employée. Donc c’est en ordre.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Coût moyen est d’environ 30 francs de l’heure, dont 7 % pour la structure.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Simon Theodoloz :</strong> Donc ça, c’est tout bon. Je contrôle juste qu’on ait tout. Juste un instant.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Le principe ? L’employeur trouve son employé, il fixe le salaire selon la convention collective du secteur. TopRelais s’occupe du reste.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Simon Theodoloz :</strong> Donc là, votre salaire, il va être payé entre aujourd’hui et demain.</p>
+                        <p><strong class="text-brand-navy">Dame :</strong> Merci, c’est super. C’est tellement, pour moi, beaucoup plus pratique et facile pour les employeurs. Ils envoient tout à la maison. Alors, il y a vraiment jamais besoin de demander quoi que ce soit.</p>
+                    </div>
+
+                    <div class="bg-brand-cream/50 p-5 sm:p-6 rounded-xl border border-brand-sage/30 shadow-sm text-gray-800 leading-relaxed text-base">
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> 3700 contrats ont été signés en 2025 en Valais. Les adhésions sont ici en augmentation, comme dans les autres cantons.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Simon Theodoloz :</strong> Les gens se sont rendu compte de l’importance que ça a de déclarer sa femme de ménage, donc pour les employeurs. Et pour les employés, c’est également important d’avoir ses droits au niveau des assurances sociales, d’être assuré contre les accidents par exemple, les maladies, et pour toutes ces raisons, on a de plus en plus de demandes parce que les gens ne veulent plus travailler au noir.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Impossible toutefois d’estimer le nombre de contrats par rapport au travail au noir. Quoi qu’il en soit, pour TopRelais, pas question de passer au 100 % digital.</p>
+                        <p><strong class="text-brand-navy">Responsable Toprelais :</strong> On veut toujours garder ce côté papier parce que c’est vrai qu’on a beaucoup d’employeurs qui sont un peu plus âgés ou alors des personnes qui sont contre la digitalisation, et on ne voudrait pas que ces personnes soient mises à l'écart et qu’elles ne puissent plus déclarer leur personnel de maison, en fait.</p>
+                    </div>
+
+                    <div class="bg-brand-cream/50 p-5 sm:p-6 rounded-xl border border-brand-sage/30 shadow-sm text-gray-800 leading-relaxed text-base">
+                        <p class="mb-2"><strong class="text-brand-navy">Voix off :</strong> Retour à Genève avec Genésie chez sa patronne qui la déclare elle-même. Un dernier moyen simple de respecter ce travail dans les règles.</p>
+                        <p class="mb-2"><strong class="text-brand-navy">Genésie :</strong> C’est pas très connu et reconnu, ce travail. Pas tout le monde nous dit merci à la fin de la journée ou “Ah, tu as fait un bon travail”. Mais d’autres disent “Mais qu’est-ce que tu as fait ? Tu as rien fait ?”. C’est pas amusant parfois. Moi si je peux changer, je n’hésiterai pas. Tout le monde ne dit pas merci à la fin de la journée pour avoir bien travaillé. Il y en a d’autres, mais qu’est-ce que vous avez fait ? Ce que vous avez fait hier, ce n’est pas toujours facile. Mais ça va.</p>
+                        <p><strong class="text-brand-navy">Voix off :</strong> Avec des employeurs qui déclarent davantage et des outils qui se simplifient, le secteur commence à sortir de la poussière. Le grand ménage, lui, reste à faire.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-4">
+                    <button onclick="switchTab('tab-3')" 
+                            class="bg-brand-terracotta hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold shadow-md transition flex items-center gap-2">
+                        <span>Accéder au questionnaire de compréhension</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3 : QUESTIONS DE COMPRÉHENSION -->
+        <section id="tab-3" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-brand-sage/20 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-brand-navy flex items-center gap-3">
+                            <i class="fa-solid fa-list-check text-brand-terracotta"></i> Questions de compréhension
+                        </h2>
+                        <p class="text-gray-600 mt-1 font-medium">8 questions tirées au sort parmi notre banque de questions. Pas de limite de temps !</p>
+                    </div>
+                    <button onclick="generateRandomQuiz()" 
+                            class="bg-brand-navy hover:bg-brand-darknavy text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-rotate"></i> <span>Nouveaux exercices</span>
+                    </button>
+                </div>
+
+                <!-- Quiz Container -->
+                <div id="quiz-container" class="space-y-8">
+                    <!-- Dynamic rendering of 8 questions -->
+                </div>
+
+                <div id="quiz-completion-banner" class="hidden bg-emerald-50 border-2 border-emerald-500 rounded-xl p-6 text-center space-y-3">
+                    <div class="text-emerald-700 font-extrabold text-xl">
+                        <i class="fa-solid fa-circle-check text-2xl"></i> Bravo ! Tu as répondu à toutes les questions de cette série.
+                    </div>
+                    <p class="text-emerald-900 font-medium">Tes points ont été enregistrés dans ton score global !</p>
+                    <button onclick="switchTab('tab-4')" class="bg-brand-terracotta hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl transition">
+                        Passer aux Jeux de Vocabulaire <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4 : JEUX & VOCABULAIRE -->
+        <section id="tab-4" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-brand-sage/20 space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-brand-navy flex items-center gap-3">
+                        <i class="fa-solid fa-gamepad text-brand-terracotta"></i> Jeux & Vocabulaire
+                    </h2>
+                    <p class="text-gray-600 mt-1 font-medium">Consolide la maîtrise du vocabulaire spécifique au secteur du travail à domicile.</p>
+                </div>
+
+                <!-- Sub-tabs Navigation -->
+                <div class="flex flex-wrap gap-2 border-b border-gray-200 pb-3">
+                    <button onclick="switchSubTab('game-1')" id="btn-game-1" class="subtab-btn active px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-link"></i> Jeu 1 : Association Définitions
+                    </button>
+                    <button onclick="switchSubTab('game-2')" id="btn-game-2" class="subtab-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square"></i> Jeu 2 : Mots dans le contexte
+                    </button>
+                    <button onclick="switchSubTab('game-3')" id="btn-game-3" class="subtab-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-check-double"></i> Jeu 3 : Vrai ou Faux ?
+                    </button>
+                    <button onclick="switchSubTab('game-4')" id="btn-game-4" class="subtab-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-book"></i> Lexique & Prononciation
+                    </button>
+                </div>
+
+                <!-- GAME 1 : MATCHING GAME -->
+                <div id="game-1" class="subtab-content space-y-6">
+                    <div class="bg-brand-cream/60 p-4 rounded-xl border border-brand-sage/30">
+                        <p class="font-semibold text-brand-navy"><i class="fa-solid fa-lightbulb text-brand-terracotta"></i> Consigne :</p>
+                        <p class="text-sm text-gray-700">Sélectionne un mot à gauche, puis clique sur la définition correspondante à droite pour les associer.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Words Column -->
+                        <div class="space-y-3" id="match-words-col">
+                            <h3 class="font-bold text-brand-navy border-b pb-2">Mots</h3>
+                            <!-- Injected dynamically -->
+                        </div>
+                        <!-- Definitions Column -->
+                        <div class="space-y-3" id="match-defs-col">
+                            <h3 class="font-bold text-brand-navy border-b pb-2">Définitions</h3>
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME 2 : FILL IN THE BLANK -->
+                <div id="game-2" class="subtab-content hidden space-y-6">
+                    <div class="bg-brand-cream/60 p-4 rounded-xl border border-brand-sage/30">
+                        <p class="font-semibold text-brand-navy"><i class="fa-solid fa-lightbulb text-brand-terracotta"></i> Consigne :</p>
+                        <p class="text-sm text-gray-700">Complète chaque phrase en sélectionnant le terme correct dans la liste déroulante.</p>
+                    </div>
+
+                    <div id="fill-blanks-container" class="space-y-6">
+                        <!-- Fill in blanks 5 exercises dynamically -->
+                    </div>
+                </div>
+
+                <!-- GAME 3 : TRUE OR FALSE -->
+                <div id="game-3" class="subtab-content hidden space-y-6">
+                    <div class="bg-brand-cream/60 p-4 rounded-xl border border-brand-sage/30">
+                        <p class="font-semibold text-brand-navy"><i class="fa-solid fa-lightbulb text-brand-terracotta"></i> Consigne :</p>
+                        <p class="text-sm text-gray-700">Indique si les affirmations suivantes sont Vraies ou Fausses en analysant le vocabulaire souligné.</p>
+                    </div>
+
+                    <div id="true-false-container" class="space-y-6">
+                        <!-- True or false items injected -->
+                    </div>
+                </div>
+
+                <!-- GAME 4 : LEXICON & PRONUNCIATION -->
+                <div id="game-4" class="subtab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-brand-cream/60 p-4 rounded-xl border border-brand-sage/30">
+                        <div>
+                            <h3 class="font-bold text-brand-navy"><i class="fa-solid fa-spell-check text-brand-terracotta"></i> Lexique du reportage</h3>
+                            <p class="text-sm text-gray-700">Par ordre alphabétique. Écoute la prononciation avec le bouton audio !</p>
+                        </div>
+                        <div class="w-full sm:w-64">
+                            <input type="text" id="search-lexicon" onkeyup="filterLexicon()" placeholder="Rechercher un mot..." 
+                                   class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-navy">
+                        </div>
+                    </div>
+
+                    <div id="lexicon-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Alphabetical vocabulary entries -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 5 : ALLER PLUS LOIN -->
+        <section id="tab-5" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-brand-sage/20 space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-brand-navy flex items-center gap-3">
+                        <i class="fa-solid fa-comments text-brand-terracotta"></i> 5. Aller plus loin
+                    </h2>
+                    <p class="text-gray-600 mt-1 font-medium">Activité d'expression & réflexion. Réponds aux questions dans les commentaires pour nous partager ton expérience !</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-5 rounded-xl bg-brand-cream/60 border border-brand-sage/30 hover:border-brand-terracotta transition shadow-sm">
+                        <span class="inline-block bg-brand-navy text-white text-xs font-bold px-2.5 py-1 rounded-md mb-2">Question 1</span>
+                        <p class="text-gray-800 font-medium text-base">
+                            Après avoir vu ce reportage, comment est présentée la profession de femme de ménage à domicile ? Que penses-tu de cette image professionnelle ?
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-brand-cream/60 border border-brand-sage/30 hover:border-brand-terracotta transition shadow-sm">
+                        <span class="inline-block bg-brand-navy text-white text-xs font-bold px-2.5 py-1 rounded-md mb-2">Question 2</span>
+                        <p class="text-gray-800 font-medium text-base">
+                            Selon toi, est-il légitime de rémunérer ces personnes à un tel taux horaire ? Pour quelle(s) raison(s) ?
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-brand-cream/60 border border-brand-sage/30 hover:border-brand-terracotta transition shadow-sm">
+                        <span class="inline-block bg-brand-navy text-white text-xs font-bold px-2.5 py-1 rounded-md mb-2">Question 3</span>
+                        <p class="text-gray-800 font-medium text-base">
+                            D'après vous, quel(s) critère(s) doi(ven)t être considéré(s) pour rémunérer correctement un salarié ?
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-brand-cream/60 border border-brand-sage/30 hover:border-brand-terracotta transition shadow-sm">
+                        <span class="inline-block bg-brand-navy text-white text-xs font-bold px-2.5 py-1 rounded-md mb-2">Question 4</span>
+                        <p class="text-gray-800 font-medium text-base">
+                            Croyez-vous qu'il faut sanctionner les personnes travaillant au noir ? Pour quelle(s) raison(s) ? Si oui, de quelle(s) façon(s) devraient-elles l'être ? Que faire en cas de récidive ? Devrions-nous traiter tout individu de la même manière ?
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-xl bg-brand-cream/60 border border-brand-sage/30 hover:border-brand-terracotta transition shadow-sm">
+                        <span class="inline-block bg-brand-navy text-white text-xs font-bold px-2.5 py-1 rounded-md mb-2">Question 5</span>
+                        <p class="text-gray-800 font-medium text-base">
+                            Dans le reportage, une employeuse explique que la digitalisation des contrats porte atteinte au travail declared. Comment lutter face à ce phénomène ? Devrait-on cesser l'avancée numérique dans le suivi professionnel des salariés ?
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Leaderboard & FirstName Form -->
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <div class="bg-brand-navy text-white p-6 rounded-2xl shadow-lg space-y-4">
+                        <h3 class="text-xl font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-amber-400"></i> Enregistre ton score au classement
+                        </h3>
+                        <p class="text-sm text-brand-cream/80">Entre ton prénom pour apparaître dans le tableau des scores !</p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="student-name" placeholder="Entre ton prénom..." 
+                                   class="px-4 py-2.5 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-terracotta flex-grow font-semibold">
+                            <button onclick="submitScore()" class="bg-brand-terracotta hover:bg-red-600 text-white font-bold px-6 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> Valider mon score
+                            </button>
+                        </div>
+
+                        <div id="leaderboard-section" class="mt-4 pt-4 border-t border-white/10 hidden">
+                            <h4 class="font-bold text-sm text-brand-cream mb-2">Classement des élèves :</h4>
+                            <ul id="leaderboard-list" class="space-y-1.5 text-sm">
+                                <!-- Dynamic leaderboard entries -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-darknavy text-brand-cream/70 text-xs py-4 px-4 sm:px-8 border-t border-white/10 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>
+                © French with Cédric - Tous droits réservés.
+            </div>
+            <div>
+                Activité pour allophone - C1
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // GLOBAL STATE
+        let globalScore = 0;
+        let isHighlighted = false;
+        const scoredItems = new Set(); // To avoid double scoring
+
+        // 17 Provided Questions Data Bank
+        const questionBank = [
+            {
+                id: "q1",
+                question: "1) En observant l'emploi du temps de Genésie (50 heures de ménage par semaine plus les trajets pour un revenu net entre 2000 et 2500 CHF), que peut-on déduire quant à la rentabilité de son activité ?",
+                options: [
+                    { text: "a) Son tarif horaire effectif est très faible car le temps de transport entre les clients n'est pas rémunéré.", correct: true },
+                    { text: "b) Son tarif horaire effectif est correct, vu qu'elle explique être peu de temps dans les transports en commun.", correct: false },
+                    { text: "c) Son tarif horaire est assez correct étant donné qu'elle explicite bien gagner sa vie.", correct: false }
+                ],
+                explanation: "Analyse de l'emploi du temps : le temps de trajet d'un domicile à l'autre n'est pas payé, ce qui fait baisser son taux horaire effectif."
+            },
+            {
+                id: "q2",
+                question: "2) Quand Genésie explique qu'un patron ne l'a pas payée, quelle conséquence indirecte cela a-t-il sur sa carrière ?",
+                options: [
+                    { text: "a) Elle ne voit pas d'impact sur son salaire net à la fin du mois.", correct: false },
+                    { text: "b) Elle a perdu du temps et manqué d'autres opportunités de travail payantes.", correct: true },
+                    { text: "c) Elle aurait pu proposer ses services sur une plateforme de service en ligne.", correct: false }
+                ],
+                explanation: "Inférence : ne pas être payée lui fait perdre du temps qu'elle aurait pu investir chez d'autres clients honnêtes."
+            },
+            {
+                id: "q3",
+                question: "3) Quel est le principe de fonctionnement de plateformes comme Yujo ?",
+                options: [
+                    { text: "a) Elles emploient directement les agents de ménage sous un contrat à durée déterminée.", correct: false },
+                    { text: "b) Elles agissent comme un simple intermédiaire de mise en relation entre clients et prestataires.", correct: true },
+                    { text: "c) Elles proposent une convention entre employeur et employés.", correct: false }
+                ],
+                explanation: "Compréhension du modèle : Yujo rappelle dans la vidéo qu'elle est un simple intermédiaire."
+            },
+            {
+                id: "q4",
+                question: "4) Pourquoi le syndicat affirme-t-il que les plateformes rendent la relation d'emploi « abstraite » ?",
+                options: [
+                    { text: "a) Le client passe par une application et change souvent d'intervenant sans jamais assumer son rôle légal d'employeur.", correct: true },
+                    { text: "b) Les agents de travail travaillent uniquement à distance, ce qui occasionne des déductions fiscales.", correct: false },
+                    { text: "c) Les contrats de travail sont digitalisés et entraînent une prestation non rémunérée pour les salariés.", correct: false }
+                ],
+                explanation: "Déduction : la plateforme s'interpose, le client ne voit plus son rôle d'employeur ni l'impact sur le travailleur."
+            },
+            {
+                id: "q5",
+                question: "5) Si un client utilise une plateforme comme Yujo et oublie de déclarer son agent de ménage à l'État, qui est juridiquement responsable de ce travail au noir ?",
+                options: [
+                    { text: "a) La plateforme en ligne.", correct: false },
+                    { text: "b) Le client particulier lui-même.", correct: true },
+                    { text: "c) L'agent de ménage exclusivement.", correct: false }
+                ],
+                explanation: "Conséquence juridique : la plateforme décline toute responsabilité, c'est donc au client d'effectuer la déclaration."
+            },
+            {
+                id: "q6",
+                question: "6) Selon le syndicat, en quoi la digitalisation du marché du ménage complique-t-elle le travail des inspecteurs de l'État ?",
+                options: [
+                    { text: "a) De nombreuses conventions collectives établissent un flou sur la nature du travail, déclaré ou noir.", correct: false },
+                    { text: "b) L'éparpilllement des prestations chez des particuliers rend les contrôles physiques presque impossibles.", correct: true },
+                    { text: "c) La multiplicité des documents témoignant un travail effectué porte atteinte à la clarté du dossier des particuliers.", correct: false }
+                ],
+                explanation: "Déduction : les interventions sont dispersées dans des espaces privés (appartements), impossibles à surveiller en masse."
+            },
+            {
+                id: "q7",
+                question: "7) En quoi le positionnement commercial de Batmaid se distingue-t-il de celui d'une plateforme d'intermédiation ?",
+                options: [
+                    { text: "a) Batmaid propose un salaire net compétitif sur le marché, en prenant peu de marge.", correct: false },
+                    { text: "b) Batmaid assume le statut d'employeur direct et salarie l'ensemble de ses agents.", correct: true },
+                    { text: "c) Batmaid protège ses salariés en leur assurant - notamment - une assurance sociale.", correct: false }
+                ],
+                explanation: "Distinction de modèle : Batmaid emploie et salarie directement ses agents."
+            },
+            {
+                id: "q8",
+                question: "8) D'après le témoignage de l'employé de Batmaid, quel avantage recherche un candidat sans expérience particulière dans le nettoyage ?",
+                options: [
+                    { text: "a) Un accès immédiat au travail grâce à un accompagnement et une formation interne.", correct: true },
+                    { text: "b) L'obtention immédiate d'un salaire net équivalant au salaire brut.", correct: false },
+                    { text: "c) Une stabilité salariale avec un encadrement suffisant.", correct: false }
+                ],
+                explanation: "Mise en relation des faits : l'employé explique n'avoir aucune expérience mais avoir bénéficié d'un rendez-vous de formation."
+            },
+            {
+                id: "q9",
+                question: "9) Sur un tarif horaire facturé au client à 44,90 CHF, la marge nette retenue par Batmaid est de 2 %. Que représente la majorité du reste de la somme ?",
+                options: [
+                    { text: "a) Le salaire brut de l'employé, les cotisations sociales, la TVA et les frais de gestion.", correct: false },
+                    { text: "b) Le salaire brut de l'employé, les charges sociales patronales, la TVA et les frais de gestion.", correct: true },
+                    { text: "c) Le salaire brut de l'employé, les charges sociales patronales, la TVA et les frais de syndicat.", correct: false }
+                ],
+                explanation: "Analyse de la structure de coûts présentée dans le schéma de l'entreprise."
+            },
+            {
+                id: "q10",
+                question: "10) En recoupant les données du reportage, pourquoi un salaire au noir de 25 CHF/h est-il en réalité une illusion d'optique par rapport à un salaire déclaré de 25,45 CHF/h ?",
+                options: [
+                    { text: "a) Parce qu'au noir, l'employé est mis à l'écart des assurances sociales, même s'il paie des cotisations.", correct: false },
+                    { text: "b) Parce que sans protection (vacances payées, chômage, retraite, accident), la valeur réelle du salaire au noir chute à environ 10,72 CHF/h.", correct: true },
+                    { text: "c) Dû au fait que cette rémunération entraîne le salarié dans des conditions précaires, où il doit payer 10,72 CHF/h.", correct: false }
+                ],
+                explanation: "Mise en relation des chiffres : en enlevant les couvertures sociales perdues, la valeur réelle du salaire au noir s'effondre."
+            },
+            {
+                id: "q11",
+                question: "11) Comment fonctionne le système du « Chèque emploi » proposé par des structures cantonales comme TopRelais ?",
+                options: [
+                    { text: "a) TopRelais paie l'intégralité du salaire de la femme de ménage à la place du client.", correct: false },
+                    { text: "b) Le particulier trouve son employé, mais la structure prend en charge toute la gestion administrative et les fiches de paie.", correct: true },
+                    { text: "c) À l'aide d'une plateforme, les particuliers engagent les employés et fournissent les fiches de paie à TopRelais.", correct: false }
+                ],
+                explanation: "Compréhension du système du Chèque emploi administrativement géré."
+            },
+            {
+                id: "q12",
+                question: "12) Dans le système TopRelais, comment est déterminé le salaire horaire de l'intervenant ?",
+                options: [
+                    { text: "a) Il doit respecter la condition collective du travail (CCT) du secteur.", correct: false },
+                    { text: "b) Il respecte impérativement la convention collective de travail (CCT) du secteur.", correct: true },
+                    { text: "c) Le contrat collectif du travail (CCT) mentionne obligatoirement le taux horaire.", correct: false }
+                ],
+                explanation: "Conformité légale : TopRelais applique la Convention Collective de Travail (CCT)."
+            },
+            {
+                id: "q13",
+                question: "13) Pourquoi la décision de TopRelais de conserver des formulaires sur papier est-elle stratégique ?",
+                options: [
+                    { text: "a) Il y a un enjeu contre la digitalisation des documents face au travail noir.", correct: false },
+                    { text: "b) Elle garantit l'accès au service pour les personnes âgées ou peu à l'aise avec la technologie.", correct: true },
+                    { text: "c) Cela permet une meilleure transparence dans le suivi des dossiers des intervenants.", correct: false }
+                ],
+                explanation: "Inférence sociale : la fracture numérique toucherait les employeurs plus âgés si tout devenait digital."
+            },
+            {
+                id: "q14",
+                question: "14) Si un particulier cherche la solution à la fois légale, la moins chère possible et où il choisit lui-même son employé, quelle formule doit-il privilégier ?",
+                options: [
+                    { text: "a) Passer par une entreprise comme Batmaid.", correct: false },
+                    { text: "b) Passer par le Chèque emploi (TopRelais).", correct: true },
+                    { text: "c) Réserver via une plateforme en ligne sans déclarer l'employé.", correct: false }
+                ],
+                explanation: "Inférence pratique : TopRelais coûte ~30 CHF/h tout en garantissant la légalité et le choix de l'employé."
+            },
+            {
+                id: "q15",
+                question: "15) Pourquoi les entreprises du secteur demandent-elles des « mesures fiscales d'encouragement » à l'État ?",
+                options: [
+                    { text: "a) Pour pouvoir déduire le coût du ménage des impôts et rendre le travail déclaré plus attractif que le travail au noir.", correct: true },
+                    { text: "b) Pour inciter plus d'employeurs à sollicitar une aide ménagère à domicile, tout en bénéficiant d'une déduction fiscale.", correct: false },
+                    { text: "c) Pour renforcer les adhésions au sein des entreprises et augmenter les marges de bénéfice.", correct: false }
+                ],
+                explanation: "Déduction économique : la déduction fiscale rend le prix net du travail déclaré compétitif face au travail informel."
+            },
+            {
+                id: "q16",
+                question: "16) Quelle est la contradiction fondamentale du consommateur soulignée tout au long du reportage ?",
+                options: [
+                    { text: "a) Il réclame une rémunération à la hauteur de la prestation de l'aide ménagère.", correct: false },
+                    { text: "b) Il exige des prix très bas tout en ignorant la précarité des travailleurs que ces tarifs entraînent.", correct: true },
+                    { text: "c) Il crée de la compétition entre les différents services de nettoyage, mais impose de revoir la même personne.", correct: false }
+                ],
+                explanation: "Analyse critique du comportement du consommateur (la quête du prix le plus bas)."
+            },
+            {
+                id: "q17",
+                question: "17) Que signifie la métaphore finale du journaliste : « Le secteur commence à sortir de la poussière, mais le grand ménage reste à faire » ?",
+                options: [
+                    { text: "a) Plusieurs changements viennent d'être opérés après avoir observé plusieurs problèmes de statut salariaux.", correct: false },
+                    { text: "b) Des progrès ont été faits vers la légalisation, mais de nombreuses injustices et dérives persistent dans la profession.", correct: true },
+                    { text: "c) Beaucoup d'employés de ménage vont devoir changer de métier dans les années à venir.", correct: false }
+                ],
+                explanation: "Explication de la métaphorique/image idiomatique."
+            }
+        ];
+
+        // Vocabulary items for Game 1 (Matching)
+        const matchData = [
+            { id: "m1", word: "Un revenu modeste", def: "Un gain d'argent peu élevé qui suffit à peine à couvrir les besoins de base." },
+            { id: "m2", word: "Un salaire net", def: "Le montant d'argent réellement perçu par l'employé après déduction des cotisations sociales." },
+            { id: "m3", word: "Un salaire brut", def: "Le montant total de la rémunération avant tout prélèvement social ou fiscal." },
+            { id: "m4", word: "Le travail au noir", def: "Une activité professionnelle non déclarée aux autorités et aux assurances sociales." },
+            { id: "m5", word: "Un travail déclaré", def: "Un emploi officiellement enregistré auprès de l'État et protégé par la loi." },
+            { id: "m6", word: "Une prestation", def: "Un service fourni à un client en échange d'un paiement." },
+            { id: "m7", word: "Le salariat", def: "Le statut d'un travailleur lié à un employeur par un contrat de travail." }
+        ];
+
+        // Fill in blanks exercises
+        const fillData = [
+            {
+                id: "f1",
+                sentence: "La ____________________ des démarches administratives simplifie la mise en relation, mais elle fragilise la protection légale des travailleurs.",
+                targetWord: "la digitalisation",
+                options: ["la digitalisation", "une adhésion", "une mesure fiscale", "une dignité"],
+                explanation: "C'est bien 'la digitalisation' de l'économie qui modifie la gestion administrative."
+            },
+            {
+                id: "f2",
+                sentence: "L'assainissement du secteur du ménage représente un ____________________ majeur pour garantir l'équité sociale.",
+                targetWord: "un enjeu",
+                options: ["un enjeu", "un syndicat", "un travail déclaré", "un revenu modeste"],
+                explanation: "'Un enjeu' désigne ce que l'on risque de gagner ou de perdre dans une situation."
+            },
+            {
+                id: "f3",
+                sentence: "Sans contrat écrit ni déclaration officielle, le salarié n'a aucune ____________________ pour faire valoir ses droits aux assurances.",
+                targetWord: "une marge de manoeuvre",
+                options: ["une marge de manoeuvre", "une convention collective", "une prestation", "une facturation"],
+                explanation: "'Une marge de manoeuvre' signifie la possibilité d'agir librement pour négocier ou se défendre."
+            },
+            {
+                id: "f4",
+                sentence: "Les entreprises demandent une ____________________ d'incitation afin de rendre le travail légal plus attractif financierement.",
+                targetWord: "une mesure fiscale",
+                options: ["une mesure fiscale", "une assurance sociale", "une condition précaire", "la digitalisation"],
+                explanation: "'Une mesure fiscale' est une décision prise par l'État concernant les impôts ou déductions."
+            },
+            {
+                id: "f5",
+                sentence: "Enchaîner des petits contrats auprès de particuliers plonge les aides ménagères dans une ____________________ continuelle.",
+                targetWord: "une condition précaire",
+                options: ["une condition précaire", "une adhésion", "un salariat", "une marge"],
+                explanation: "'Une condition précaire' décrit une situation instable et vulnérable."
+            }
+        ];
+
+        // True / False vocabulary questions
+        const tfData = [
+            {
+                id: "tf1",
+                statement: "Quand une plateforme « ferme des portes » à un salarié, cela signifie qu'elle lui offre de nouvelles opportunités de carrière.",
+                correct: false,
+                explanation: "Faux. 'Fermer des portes' signifie au contraire supprimer des opportunités ou bloquer l'accès à des droits (ex: prévoyance)."
+            },
+            {
+                id: "tf2",
+                statement: "La digitalisation sans encadrement peut « porter atteinte » aux conditions de travail des employés de ménage.",
+                correct: true,
+                explanation: "Vrai. 'Porter atteinte à' signifie nuire, causer du tort ou détériorer quelque chose (les droits, la santé, etc.)."
+            },
+            {
+                id: "tf3",
+                statement: "Voir l'absence de contrat « d'un très mauvais œil » signifie que le syndicat approuve vivement cette pratique.",
+                correct: false,
+                explanation: "Faux. 'Voir d'un mauvais œil' signifie désapprouver, considérer d'un air défavorable ou suspect."
+            },
+            {
+                id: "tf4",
+                statement: "« Déclarer un employé » signifie informer officiellement les organismes sociaux pour lui garantir ses protections légales.",
+                correct: true,
+                explanation: "Vrai. Déclarer un travailleur permet de cotiser à l'assurance chômage, retraite et accident."
+            }
+        ];
+
+        // Complete Lexicon (Alphabetical list with capitalized first letters, IPA, definition)
+        const lexiconData = [
+            { word: "Déclarer un employé", ipa: "/de.kla.ʁe œ̃.n‿ɑ̃.plwa.je/", def: "Enregistrer officiellement un travailleur auprès des autorités et des organismes de sécurité sociale." },
+            { word: "Déduire", ipa: "/de.dɥiʁ/", def: "Soustraire un montant d'une somme totale (ex: déduire des impôts)." },
+            { word: "Être abstrait", ipa: "/ɛtʁ ab.stʁɛ/", def: "Manquer de réalité concrète, devenir flou ou mal défini." },
+            { word: "Être mis à l'écart", ipa: "/ɛtʁ mi a le.kaʁ/", def: "Être isolé, exclu d'un système ou d'un groupe social." },
+            { word: "Fermer des portes", ipa: "/fɛʁ.me de pɔʁt/", def: "Empêcher des opportunités futures d'aboutir." },
+            { word: "La digitalisation", ipa: "/la di.ʒi.ta.li.za.sjɔ̃/", def: "La transformation de processus physiques ou d'activités en formats numériques." },
+            { word: "La dignité", ipa: "/la di.ɲi.te/", def: "Le respect dû à toute personne humaine et à son travail." },
+            { word: "Le ménage à domicile", ipa: "/lə me.naʒ a dɔ.mi.sil/", def: "L'ensemble des travaux d'entretien ménager effectués chez des particuliers." },
+            { word: "Le salariat", ipa: "/lə sa.la.ʁja/", def: "Le statut juridique d'une personne liée par un contrat de travail à un employeur." },
+            { word: "Le travail au noir", ipa: "/lə tʁa.vaj o nwaʁ/", def: "L'exercice d'une activité rémunérée non déclarée aux autorités." },
+            { word: "Porter atteinte à quelqu'un", ipa: "/pɔʁ.te a.tɛ̃t a kɛl.kɛ̃/", def: "Causer un dommage moral, physique ou juridique à une personne." },
+            { word: "Un contrat", ipa: "/œ̃ kɔ̃.tʁa/", def: "Un accord juridique établissant les droits et obligations entre deux parties." },
+            { word: "Un employé", ipa: "/œ̃.n‿ɑ̃.plwa.je/", def: "Une personne qui travaille pour le compte d'un employeur contre rémunération." },
+            { word: "Un employeur", ipa: "/œ̃.n‿ɑ̃.plwa.jœʁ/", def: "Une personne physique ou morale qui engage et rémunère du personnel." },
+            { word: "Un enjeu", ipa: "/œ̃.n‿ɑ̃.ʒø/", def: "Ce que l'on risque de gagner ou de perdre dans une entreprise ou une situation." },
+            { word: "Un revenu modeste", ipa: "/œ̃ ʁə.və.ny mɔ.dɛst/", def: "Un gain financier faible, proche du niveau minimum vital." },
+            { word: "Un salaire brut", ipa: "/œ̃ sa.lɛʁ bʁyt/", def: "Le montant total de la rémunération avant toute déduction sociale." },
+            { word: "Un salaire net", ipa: "/œ̃ sa.lɛʁ nɛt/", def: "La somme d'argent que le salarié reçoit effectivement après prélèvements." },
+            { word: "Un salarié", ipa: "/œ̃ sa.la.ʁje/", def: "Une personne liée à un employeur par un contrat de travail régulier." },
+            { word: "Un syndicat", ipa: "/œ̃ sɛ̃.di.ka/", def: "Une organisation chargée de défendre les intérêts professionnels des travailleurs." },
+            { word: "Un travail déclaré", ipa: "/œ̃ tʁa.vaj de.kla.ʁe/", def: "Un emploi conforme à la loi et enregistré auprès des caisses sociales." },
+            { word: "Une adhésion", ipa: "/yn ad.e.zjɔ̃/", def: "L'action de s'inscrire ou de rejoindre officiellement une organisation." },
+            { word: "Une assurance sociale", ipa: "/yn a.sy.ʁɑ̃s sɔ.sjal/", def: "Un dispositif garantissant un individu contre les risques sociaux (chômage, maladie, retraite)." },
+            { word: "Une condition précaire", ipa: "/yn kɔ̃.di.sjɔ̃ pʁe.kɛʁ/", def: "Une situation caractérisée par l'instabilité et le manque de garanties." },
+            { word: "Une convention collective", ipa: "/yn kɔ̃.vɑ̃.sjɔ̃ kɔ.lɛk.tiːv/", def: "Un accord négocié entre syndicats et employeurs réglant les conditions de travail." },
+            { word: "Une facturation", ipa: "/yn fak.ty.ʁa.sjɔ̃/", def: "L'établissement ou le montant d'une note de frais pour une prestation." },
+            { word: "Une marge", ipa: "/yn maʁʒ/", def: "La différence bénéficiaire entre le coût de revient et le prix de vente." },
+            { word: "Une marge de manoeuvre", ipa: "/yn maʁʒ də ma.nœvʁ/", def: "La liberté d'action dont on dispose pour agir ou négocier." },
+            { word: "Une mesure fiscale", ipa: "/yn mə.zyʁ fis.kal/", def: "Une règle adoptée par l'État affectant les taxes ou les impôts." },
+            { word: "Une prestation", ipa: "/yn pʁɛs.ta.sjɔ̃/", def: "Un service fourni en échange d'une paiement." },
+            { word: "Une soixantaine", ipa: "/yn swa.sɑ̃.tɛn/", def: "Une quantité approximative d'environ 60 éléments ou années." },
+            { word: "Voir d'un mauvais oeil", ipa: "/vwaʁ d œ̃ mɔ.vɛ.z œj/", def: "Désapprouver une situation ou la regarder avec méfiance." }
+        ];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-brand-cream/80');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.classList.remove('text-brand-cream/80');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchSubTab(subTabId) {
+            document.querySelectorAll('.subtab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.subtab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('bg-gray-100', 'text-gray-700');
+            });
+
+            document.getElementById(subTabId).classList.remove('hidden');
+            const activeSubBtn = document.getElementById(`btn-${subTabId}`);
+            if (activeSubBtn) {
+                activeSubBtn.classList.add('active');
+                activeSubBtn.classList.remove('bg-gray-100', 'text-gray-700');
+            }
+        }
+
+        function toggleHighlightVocab() {
+            const container = document.getElementById('transcript-container');
+            const btnText = document.getElementById('highlight-btn-text');
+            
+            if (!isHighlighted) {
+                // Key terms & expressions to highlight flexible variants
+                const highlightTerms = [
+                    "soixantaine", "salarié", "salariés", "salariée", "salariat", "prestation", "prestations",
+                    "syndicat", "employeur", "employeuse", "employeurs", "employé", "employés", "enjeu", "enjeux",
+                    "digitalisation", "dignité", "ménage", "ménages", "ménage à domicile", "marge", "revenu modeste",
+                    "revenu", "salaire brut", "salaire net", "salaires", "salaire", "travail déclaré", "déclaré", "déclarée", "déclarer", "déclare",
+                    "condition précaire", "conditions", "précaires", "marge de manœuvre", "marge de manoeuvre",
+                    "mesure fiscale", "mesures fiscales", "convention collective", "adhésion", "adhésions",
+                    "assurance sociale", "assurances sociales", "facturation", "contrat", "contrats",
+                    "déclarer un employé", "mis à l'écart", "mise à l'écart", "mises à l'écart", "mauvais œil", "mauvais oeil",
+                    "fermer des portes", "ferme des portes", "porte atteinte", "porter atteinte", "atteintes",
+                    "déduire", "déduit", "travail au noir", "abstrait", "abstraite"
+                ];
+
+                // Sort by length descending to match phrases first
+                highlightTerms.sort((a, b) => b.length - a.length);
+
+                // Build clean inner HTML replacement without breaking HTML tags
+                let htmlContent = container.innerHTML;
+
+                highlightTerms.forEach(term => {
+                    const regex = new RegExp(`(?<!<[^>]*)\\b(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b(?![^<]*>)`, 'gi');
+                    htmlContent = htmlContent.replace(regex, '<mark class="highlight-word">$1</mark>');
+                });
+
+                container.innerHTML = htmlContent;
+                btnText.textContent = "Effacer le surlignage";
+                isHighlighted = true;
+            } else {
+                // Remove marks
+                container.innerHTML = container.innerHTML.replace(/<mark class="highlight-word">(.*?)<\/mark>/gi, '$1');
+                btnText.textContent = "Surligner le vocabulaire";
+                isHighlighted = false;
+            }
+        }
+
+        function generateRandomQuiz() {
+            const quizContainer = document.getElementById('quiz-container');
+            document.getElementById('quiz-completion-banner').classList.add('hidden');
+            quizContainer.innerHTML = '';
+
+            // Shuffle copy of questions
+            const shuffled = [...questionBank].sort(() => 0.5 - Math.random());
+            // Select 8 questions maintaining original order in question numbers
+            const selected = shuffled.slice(0, 8).sort((a, b) => {
+                const numA = parseInt(a.question.match(/\d+/)[0]);
+                const numB = parseInt(b.question.match(/\d+/)[0]);
+                return numA - numB;
+            });
+
+            selected.forEach((q) => {
+                // Shuffle options for variation
+                const shuffledOpts = [...q.options].sort(() => 0.5 - Math.random());
+
+                const card = document.createElement('div');
+                card.className = "bg-brand-cream/50 p-5 sm:p-6 rounded-xl border border-brand-sage/30 space-y-4 transition";
+                card.id = `card-${q.id}`;
+
+                let optionsHtml = '';
+                shuffledOpts.forEach((opt, optIdx) => {
+                    // Clean leading a), b), c) or prefixes if present
+                    const cleanOptText = opt.text.replace(/^[a-c][\)\.\—\s–-]+/i, '').trim();
+
+                    optionsHtml += `
+                        <button onclick="checkQuizAnswer('${q.id}', ${opt.correct}, this, '${q.explanation.replace(/'/g, "\\'")}')" 
+                                class="quiz-opt-btn w-full text-left p-3.5 rounded-xl border border-gray-300 bg-white hover:bg-brand-navy hover:text-white font-medium text-sm sm:text-base transition flex items-start gap-3">
+                            <span class="font-bold text-brand-terracotta border border-brand-terracotta/30 rounded-full w-6 h-6 flex items-center justify-center text-xs shrink-0 mt-0.5">${String.fromCharCode(65 + optIdx)}</span>
+                            <span>${cleanOptText}</span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <h3 class="font-normal text-brand-navy text-base sm:text-lg leading-snug">${q.question}</h3>
+                    <div class="space-y-2.5">
+                        ${optionsHtml}
+                    </div>
+                    <div id="feedback-${q.id}" class="hidden p-3.5 rounded-xl text-sm font-medium"></div>
+                `;
+
+                quizContainer.appendChild(card);
+            });
+        }
+
+        function addPoints(itemId, points) {
+            if (!scoredItems.has(itemId)) {
+                scoredItems.add(itemId);
+                globalScore = Math.min(100, globalScore + points);
+                updateScoreDisplay();
+            }
+        }
+
+        function updateScoreDisplay() {
+            const scoreEl = document.getElementById('global-score');
+            const percentEl = document.getElementById('progress-percent');
+            const barEl = document.getElementById('progress-bar');
+            if (scoreEl) scoreEl.textContent = globalScore;
+            if (percentEl) percentEl.textContent = `${globalScore}%`;
+            if (barEl) barEl.style.width = `${globalScore}%`;
+
+            if (globalScore >= 100 && typeof confetti === 'function') {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function checkQuizAnswer(qId, isCorrect, btnEl, explanation) {
+            const card = document.getElementById(`card-${qId}`);
+            if (!card) return;
+
+            const optBtns = card.querySelectorAll('.quiz-opt-btn');
+            const feedbackEl = document.getElementById(`feedback-${qId}`);
+
+            optBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+            });
+
+            feedbackEl.classList.remove('hidden');
+
+            if (isCorrect) {
+                btnEl.classList.remove('opacity-70');
+                btnEl.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+                feedbackEl.className = "p-3.5 rounded-xl text-sm font-medium bg-emerald-100 text-emerald-900 border border-emerald-300";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5 text-base"></i> <strong>Excellente réponse !</strong> ${explanation}`;
+                addPoints(`quiz-${qId}`, 6);
+            } else {
+                btnEl.classList.remove('opacity-70');
+                btnEl.classList.add('bg-red-600', 'text-white', 'border-red-600');
+                feedbackEl.className = "p-3.5 rounded-xl text-sm font-medium bg-red-100 text-red-900 border border-red-300";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1.5 text-base"></i> <strong>Incorrect.</strong> ${explanation}`;
+            }
+
+            const totalQuizCards = document.querySelectorAll('[id^="card-q"]').length;
+            const answeredQuizCards = document.querySelectorAll('[id^="feedback-q"]:not(.hidden)').length;
+            if (totalQuizCards > 0 && answeredQuizCards === totalQuizCards) {
+                const banner = document.getElementById('quiz-completion-banner');
+                if (banner) banner.classList.remove('hidden');
+            }
+        }
+
+        let selectedWord = null;
+
+        function initMatchingGame() {
+            const wordsCol = document.getElementById('match-words-col');
+            const defsCol = document.getElementById('match-defs-col');
+            if (!wordsCol || !defsCol) return;
+
+            wordsCol.innerHTML = '<h3 class="font-bold text-brand-navy border-b pb-2">Mots</h3>';
+            defsCol.innerHTML = '<h3 class="font-bold text-brand-navy border-b pb-2">Définitions</h3>';
+
+            selectedWord = null;
+
+            const shuffledWords = [...matchData].sort(() => 0.5 - Math.random());
+            const shuffledDefs = [...matchData].sort(() => 0.5 - Math.random());
+
+            shuffledWords.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = "match-word-btn w-full text-left p-3 rounded-xl border border-gray-300 bg-white hover:border-brand-terracotta font-semibold text-brand-navy text-sm transition flex justify-between items-center";
+                btn.id = `match-word-${item.id}`;
+                btn.innerHTML = `<span>${item.word}</span> <i class="fa-solid fa-arrow-right text-gray-400 text-xs"></i>`;
+                btn.onclick = () => selectMatchWord(btn, item.id);
+                wordsCol.appendChild(btn);
+            });
+
+            shuffledDefs.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = "match-def-btn w-full text-left p-3 rounded-xl border border-gray-300 bg-white hover:border-brand-terracotta text-gray-800 text-sm transition";
+                btn.id = `match-def-${item.id}`;
+                btn.textContent = item.def;
+                btn.onclick = () => selectMatchDef(btn, item.id);
+                defsCol.appendChild(btn);
+            });
+        }
+
+        function selectMatchWord(btn, id) {
+            document.querySelectorAll('.match-word-btn').forEach(b => {
+                if (!b.disabled) {
+                    b.classList.remove('border-brand-terracotta', 'bg-brand-terracotta/10', 'ring-2', 'ring-brand-terracotta');
+                }
+            });
+
+            selectedWord = { btn, id };
+            btn.classList.add('border-brand-terracotta', 'bg-brand-terracotta/10', 'ring-2', 'ring-brand-terracotta');
+        }
+
+        function selectMatchDef(defBtn, defId) {
+            if (!selectedWord) return;
+
+            if (selectedWord.id === defId) {
+                // Correct match
+                selectedWord.btn.className = "w-full text-left p-3 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-400 font-bold text-sm opacity-80 cursor-default";
+                defBtn.className = "w-full text-left p-3 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-400 text-sm opacity-80 cursor-default";
+                selectedWord.btn.disabled = true;
+                defBtn.disabled = true;
+                addPoints(`match-${defId}`, 3); // 7 * 3 = 21 pts
+            } else {
+                // Incorrect match with shake & red flash feedback effect
+                const wordBtn = selectedWord.btn;
+                
+                wordBtn.classList.add('bg-red-100', 'border-red-500', 'text-red-900', 'animate-shake');
+                defBtn.classList.add('bg-red-100', 'border-red-500', 'text-red-900', 'animate-shake');
+
+                setTimeout(() => {
+                    wordBtn.classList.remove('bg-red-100', 'border-red-500', 'text-red-900', 'animate-shake');
+                    defBtn.classList.remove('bg-red-100', 'border-red-500', 'text-red-900', 'animate-shake');
+                }, 600);
+            }
+
+            selectedWord.btn.classList.remove('border-brand-terracotta', 'bg-brand-terracotta/10', 'ring-2');
+            selectedWord = null;
+        }
+
+        function initFillBlanks() {
+            const container = document.getElementById('fill-blanks-container');
+            container.innerHTML = '';
+
+            fillData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "bg-brand-cream/50 p-5 rounded-xl border border-brand-sage/30 space-y-3";
+
+                let optionsHtml = `<option value="">-- Choisis un mot --</option>`;
+                item.options.sort(() => 0.5 - Math.random()).forEach(opt => {
+                    optionsHtml += `<option value="${opt}">${opt}</option>`;
+                });
+
+                div.innerHTML = `
+                    <p class="font-medium text-brand-navy text-base leading-relaxed">
+                        <span class="font-bold text-brand-terracotta mr-2">${idx + 1}.</span>
+                        ${item.sentence.replace('____________________', `<select id="select-${item.id}" onchange="checkFillBlank('${item.id}', '${item.targetWord}', '${item.explanation.replace(/'/g, "\\'")}')" class="mx-2 px-3 py-1.5 rounded-lg border border-gray-300 font-bold text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-terracotta">${optionsHtml}</select>`)}
+                    </p>
+                    <div id="fill-feedback-${item.id}" class="hidden p-3 rounded-lg text-sm font-medium"></div>
+                `;
+
+                container.appendChild(div);
+            });
+        }
+
+        function checkFillBlank(itemId, targetWord, explanation) {
+            const selectEl = document.getElementById(`select-${itemId}`);
+            const feedbackEl = document.getElementById(`fill-feedback-${itemId}`);
+            const val = selectEl.value;
+
+            if (!val) return;
+
+            feedbackEl.classList.remove('hidden');
+
+            if (val === targetWord) {
+                selectEl.className = "mx-2 px-3 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold";
+                selectEl.disabled = true;
+                feedbackEl.className = "p-3 rounded-lg text-sm font-medium bg-emerald-100 text-emerald-900 border border-emerald-300";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Exact ! ${explanation}`;
+                addPoints(`fill-${itemId}`, 3); // 5 * 3 = 15 pts
+            } else {
+                selectEl.className = "mx-2 px-3 py-1.5 rounded-lg border-2 border-red-500 bg-red-50 text-red-900 font-bold";
+                feedbackEl.className = "p-3 rounded-lg text-sm font-medium bg-red-100 text-red-900 border border-red-300";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1"></i> Incorrect. Essaie encore !`;
+            }
+        }
+
+        function initTrueFalse() {
+            const container = document.getElementById('true-false-container');
+            container.innerHTML = '';
+
+            tfData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "bg-brand-cream/50 p-5 rounded-xl border border-brand-sage/30 space-y-3";
+
+                div.innerHTML = `
+                    <p class="font-medium text-brand-navy text-base">
+                        <span class="font-bold text-brand-terracotta mr-2">${idx + 1}.</span> ${item.statement}
+                    </p>
+                    <div class="flex gap-3 pt-1">
+                        <button onclick="checkTrueFalse('${item.id}', true, ${item.correct}, this, '${item.explanation.replace(/'/g, "\\'")}')" 
+                                class="tf-btn-${item.id} bg-white hover:bg-emerald-600 hover:text-white border border-gray-300 text-gray-800 font-bold px-5 py-2 rounded-xl transition text-sm">
+                            Vrai
+                        </button>
+                        <button onclick="checkTrueFalse('${item.id}', false, ${item.correct}, this, '${item.explanation.replace(/'/g, "\\'")}')" 
+                                class="tf-btn-${item.id} bg-white hover:bg-red-600 hover:text-white border border-gray-300 text-gray-800 font-bold px-5 py-2 rounded-xl transition text-sm">
+                            Faux
+                        </button>
+                    </div>
+                    <div id="tf-feedback-${item.id}" class="hidden p-3 rounded-lg text-sm font-medium"></div>
+                `;
+
+                container.appendChild(div);
+            });
+        }
+
+        function checkTrueFalse(itemId, userChoice, correctChoice, btnEl, explanation) {
+            const feedbackEl = document.getElementById(`tf-feedback-${itemId}`);
+            const btns = document.querySelectorAll(`.tf-btn-${itemId}`);
+
+            btns.forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-70', 'cursor-not-allowed');
+            });
+
+            feedbackEl.classList.remove('hidden');
+
+            if (userChoice === correctChoice) {
+                btnEl.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+                feedbackEl.className = "p-3 rounded-lg text-sm font-medium bg-emerald-100 text-emerald-900 border border-emerald-300";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Bonne réponse ! ${explanation}`;
+                addPoints(`tf-${itemId}`, 4); // 4 * 4 = 16 pts
+            } else {
+                btnEl.classList.add('bg-red-600', 'text-white', 'border-red-600');
+                feedbackEl.className = "p-3 rounded-lg text-sm font-medium bg-red-100 text-red-900 border border-red-300";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1"></i> Erreur. ${explanation}`;
+            }
+        }
+
+        function initLexicon() {
+            const grid = document.getElementById('lexicon-grid');
+            grid.innerHTML = '';
+
+            // Sorted alphabetically
+            const sorted = [...lexiconData].sort((a, b) => a.word.localeCompare(b.word, 'fr'));
+
+            sorted.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "lexicon-card bg-brand-cream/50 p-4 rounded-xl border border-brand-sage/30 flex flex-col justify-between space-y-2 hover:border-brand-terracotta transition";
+                card.dataset.word = item.word.toLowerCase();
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <h4 class="font-bold text-brand-navy text-base capitalize-first">${item.word}</h4>
+                            <span class="text-xs text-brand-terracotta font-mono font-semibold">${item.ipa}</span>
+                        </div>
+                        <button onclick="speakWord('${item.word.replace(/'/g, "\\'")}')" title="Écouter la prononciation" 
+                                class="bg-brand-navy/10 hover:bg-brand-navy hover:text-white text-brand-navy p-2 rounded-lg transition shrink-0">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${item.def}</p>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function speakWord(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop ongoing speech
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'fr-FR';
+                utterance.rate = 0.9; // Slightly slower for language learners
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("La synthèse vocale n'est pas supportée sur votre navigateur.");
+            }
+        }
+
+        function filterLexicon() {
+            const query = document.getElementById('search-lexicon').value.toLowerCase();
+            document.querySelectorAll('.lexicon-card').forEach(card => {
+                const word = card.dataset.word;
+                if (word.includes(query)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function submitScore() {
+            const nameInput = document.getElementById('student-name');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                alert("S'il te plaît, entre ton prénom !");
+                return;
+            }
+
+            let leaderboard = JSON.parse(localStorage.getItem('fwc_leaderboard') || '[]');
+            leaderboard.push({ name: name, score: globalScore, date: new Date().toLocaleDateString('fr-FR') });
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 10); // Keep top 10
+
+            localStorage.setItem('fwc_leaderboard', JSON.stringify(leaderboard));
+            renderLeaderboard();
+            nameInput.value = '';
+            alert("Ton score a été enregistré avec succès !");
+        }
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            const sectionEl = document.getElementById('leaderboard-section');
+            const leaderboard = JSON.parse(localStorage.getItem('fwc_leaderboard') || '[]');
+
+            if (leaderboard.length === 0) return;
+
+            sectionEl.classList.remove('hidden');
+            listEl.innerHTML = '';
+
+            leaderboard.forEach((entry, idx) => {
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center bg-white/10 px-3 py-1.5 rounded-lg";
+                li.innerHTML = `
+                    <span><strong>#${idx + 1}</strong> ${entry.name}</span>
+                    <span class="font-bold text-brand-terracotta">${entry.score} pts</span>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        window.onload = function () {
+            generateRandomQuiz();
+            initMatchingGame();
+            initFillBlanks();
+            initTrueFalse();
+            initLexicon();
+            renderLeaderboard();
+        };
+    </script>
+</body>
+</html>
